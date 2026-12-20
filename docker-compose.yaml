@@ -8,8 +8,6 @@ services:
     build:
       context: .
       dockerfile: ./src/backend/Dockerfile
-    volumes:
-      - ./src:/app/src:ro
     networks:
       - appnet
     healthcheck:
@@ -37,10 +35,7 @@ services:
     build:
       context: .
       dockerfile: ./src/backend/Dockerfile
-    volumes:
-      - ./src:/app/src:ro
-      - ./tests:/app/tests:ro
-    command: uv run pytest tests
+      target: test
 
 networks:
   appnet:

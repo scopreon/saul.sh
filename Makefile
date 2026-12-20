@@ -1,4 +1,4 @@
-.PHONY: lint format test add-pre-commit uv-export dev dev-down prod dev-certs
+.PHONY: lint format test add-pre-commit uv-export dev dev-down prod up-test
 
 DEV  = docker compose -f docker-compose.yaml -f docker-compose.dev.yaml
 PROD = docker compose -f docker-compose.yaml -f docker-compose.prod.yaml
@@ -20,7 +20,7 @@ add-pre-commit:
 uv-export:
 	uv export --format requirements.txt > ./requirements.txt
   
-dev: dev-certs
+dev: dev-certs/server.crt
 	$(DEV) up --build
 
 dev-down:
@@ -30,10 +30,12 @@ prod:
 	$(PROD) build --pull
 	$(PROD) up -d --remove-orphans frontend backend
 
-dev-certs: dev-certs/server.crt
-
-dev-certs/server.crt:
+dev-certs/server.key:
 	mkdir -p dev-certs
-	openssl req -x509 -newkey rsa:2048 -nodes -days 365 \
-		-keyout dev-certs/server.key -out dev-certs/server.crt -subj "/CN=localhost"
-	chmod 644 dev-certs/server.key
+	openssl genpkey -algorithm RSA -out $@
+
+dev-certs/server.crt: dev-certs/server.key
+	yes '' | openssl req -new -x509 -key $< -out $@ -days 365
+
+up-test: dev-certs/server.key dev-certs/server.crt
+	docker compose -f docker-compose.yaml -f docker-compose.test.yaml up

@@ -122,10 +122,19 @@ function initPositionBuffer(gl: WebGLRenderingContext) {
   return positionBuffer;
 }
 
+type ProgramInfo = {
+  program: WebGLProgram;
+  attribLocations: { vertexPosition: number };
+  uniformLocations: Record<
+    'projectionMatrix' | 'modelViewMatrix' | 'resolution' | 'zoom' | 'offset',
+    WebGLUniformLocation | null
+  >;
+};
+
 function setPositionAttribute(
   gl: WebGLRenderingContext,
   buffers: { position: WebGLBuffer | null },
-  programInfo: any
+  programInfo: ProgramInfo
 ) {
   gl.bindBuffer(gl.ARRAY_BUFFER, buffers.position);
   gl.vertexAttribPointer(
@@ -141,7 +150,7 @@ function setPositionAttribute(
 
 function drawScene(
   gl: WebGLRenderingContext,
-  programInfo: any,
+  programInfo: ProgramInfo,
   buffers: { position: WebGLBuffer | null },
   zoom: number,
   offset: { x: number; y: number }
@@ -197,7 +206,7 @@ export default function Canvas({ width, height }: CanvasProps) {
     const shaderProgram = initShaderProgram(gl, vsSource, fsSource);
     if (!shaderProgram) return;
 
-    const programInfo = {
+    const programInfo: ProgramInfo = {
       program: shaderProgram,
       attribLocations: {
         vertexPosition: gl.getAttribLocation(shaderProgram, 'aVertexPosition'),
@@ -236,13 +245,13 @@ export default function Canvas({ width, height }: CanvasProps) {
       const rect = canvas.getBoundingClientRect();
 
       // Mouse position in pixel coordinates
-      let mouseX = e.clientX - rect.left;
-      let mouseY = e.clientY - rect.top;
+      const mouseX = e.clientX - rect.left;
+      const mouseY = e.clientY - rect.top;
       console.log(e.clientX, rect.left, canvas.width);
 
       // Convert to normalized coordinates [-0.5, 0.5]
-      let nx = (mouseX / rect.width - 0.5) * (canvas.width / canvas.height);
-      let ny = 0.5 - mouseY / rect.height; // flip Y
+      const nx = (mouseX / rect.width - 0.5) * (canvas.width / canvas.height);
+      const ny = 0.5 - mouseY / rect.height; // flip Y
 
       // // Apply aspect ratio
       // nx *= canvas.width / canvas.height;

@@ -59,7 +59,7 @@ export function App() {
           console.log(parsed);
           parsed.time = Math.floor(parsed.time / 60);
           arrivalsArr.push(parsed);
-        } catch (e) {
+        } catch {
           console.warn('Bad JSON line:', lineStr);
         }
       }

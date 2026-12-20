@@ -18,365 +18,23 @@
       "title": "Pages",
       "collapsed": false,
       "panels": [],
-      "id": 1,
       "gridPos": {
         "h": 1,
         "w": 24,
         "x": 0,
         "y": 0
-      }
-    },
-    {
-      "type": "stat",
-      "title": "Page views",
-      "description": "Page views in the selected time range",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
       },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "sum(increase(site_page_views_total[$__range]))",
-          "legendFormat": "",
-          "instant": true,
-          "range": false
-        }
-      ],
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "colorMode": "value",
-        "graphMode": "none",
-        "textMode": "value"
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "decimals": 0,
-          "noValue": "0"
-        },
-        "overrides": []
-      },
-      "id": 2,
-      "gridPos": {
-        "h": 4,
-        "w": 6,
-        "x": 0,
-        "y": 1
-      }
-    },
-    {
-      "type": "stat",
-      "title": "Visible time",
-      "description": "Total time pages were open in a visible tab",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "sum(increase(site_page_visible_seconds_total[$__range]))",
-          "legendFormat": "",
-          "instant": true,
-          "range": false
-        }
-      ],
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "colorMode": "value",
-        "graphMode": "none",
-        "textMode": "value"
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "s",
-          "decimals": 0,
-          "noValue": "0"
-        },
-        "overrides": []
-      },
-      "id": 3,
-      "gridPos": {
-        "h": 4,
-        "w": 6,
-        "x": 6,
-        "y": 1
-      }
-    },
-    {
-      "type": "stat",
-      "title": "Avg time per view",
-      "description": "Visible time divided by views",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "sum(increase(site_page_visible_seconds_total[$__range])) / sum(increase(site_page_views_total[$__range]))",
-          "legendFormat": "",
-          "instant": true,
-          "range": false
-        }
-      ],
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "colorMode": "value",
-        "graphMode": "none",
-        "textMode": "value"
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "s",
-          "decimals": 0,
-          "noValue": "0"
-        },
-        "overrides": []
-      },
-      "id": 4,
-      "gridPos": {
-        "h": 4,
-        "w": 6,
-        "x": 12,
-        "y": 1
-      }
-    },
-    {
-      "type": "stat",
-      "title": "Open websockets",
-      "description": "TfL live boards open right now",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "sum(site_websocket_connections)",
-          "legendFormat": "",
-          "instant": true,
-          "range": false
-        }
-      ],
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "colorMode": "value",
-        "graphMode": "none",
-        "textMode": "value"
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "decimals": 0,
-          "noValue": "0"
-        },
-        "overrides": []
-      },
-      "id": 5,
-      "gridPos": {
-        "h": 4,
-        "w": 6,
-        "x": 18,
-        "y": 1
-      }
-    },
-    {
-      "type": "bargauge",
-      "title": "Views per page",
-      "description": "Page views in the selected time range",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "sort_desc(sum by (page) (increase(site_page_views_total[$__range])))",
-          "legendFormat": "{{page}}",
-          "instant": true,
-          "range": false
-        }
-      ],
-      "options": {
-        "orientation": "horizontal",
-        "displayMode": "gradient",
-        "showUnfilled": true,
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        }
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "min": 0,
-          "noValue": "0"
-        },
-        "overrides": []
-      },
-      "id": 6,
-      "gridPos": {
-        "h": 8,
-        "w": 8,
-        "x": 0,
-        "y": 5
-      }
-    },
-    {
-      "type": "bargauge",
-      "title": "Avg visible time per view",
-      "description": "How long a page stays open in a visible tab, on average",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "sort_desc(sum by (page) (increase(site_page_visible_seconds_total[$__range])) / sum by (page) (increase(site_page_views_total[$__range])))",
-          "legendFormat": "{{page}}",
-          "instant": true,
-          "range": false
-        }
-      ],
-      "options": {
-        "orientation": "horizontal",
-        "displayMode": "gradient",
-        "showUnfilled": true,
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        }
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "s",
-          "min": 0,
-          "noValue": "0"
-        },
-        "overrides": []
-      },
-      "id": 7,
-      "gridPos": {
-        "h": 8,
-        "w": 8,
-        "x": 8,
-        "y": 5
-      }
-    },
-    {
-      "type": "bargauge",
-      "title": "Total visible time",
-      "description": "Where visitors spend their time overall",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "sort_desc(sum by (page) (increase(site_page_visible_seconds_total[$__range])))",
-          "legendFormat": "{{page}}",
-          "instant": true,
-          "range": false
-        }
-      ],
-      "options": {
-        "orientation": "horizontal",
-        "displayMode": "gradient",
-        "showUnfilled": true,
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        }
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "s",
-          "min": 0,
-          "noValue": "0"
-        },
-        "overrides": []
-      },
-      "id": 8,
-      "gridPos": {
-        "h": 8,
-        "w": 8,
-        "x": 16,
-        "y": 5
-      }
+      "id": 1
     },
     {
       "type": "timeseries",
-      "title": "Page views over time",
-      "description": "",
+      "title": "Page views",
+      "description": "Views per time bucket, stacked by page. Legend shows the total for the selected range.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
       },
+      "interval": "1m",
       "targets": [
         {
           "refId": "A",
@@ -384,10 +42,136 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (page) (increase(site_page_views_total[$__rate_interval]))",
+          "expr": "sum by (page) (increase(site_page_views_total[$__interval]))",
           "legendFormat": "{{page}}",
-          "instant": false,
-          "range": true
+          "range": true,
+          "instant": false
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true,
+          "calcs": [
+            "sum"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "noValue": "0",
+          "custom": {
+            "drawStyle": "bars",
+            "lineWidth": 1,
+            "fillOpacity": 80,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            },
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 0,
+        "y": 1
+      },
+      "id": 2
+    },
+    {
+      "type": "timeseries",
+      "title": "Visible time",
+      "description": "Seconds pages were open in a visible tab, per time bucket, stacked by page. Legend shows the total.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "interval": "1m",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (page) (increase(site_page_visible_seconds_total[$__interval]))",
+          "legendFormat": "{{page}}",
+          "range": true,
+          "instant": false
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true,
+          "calcs": [
+            "sum"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0,
+          "noValue": "0",
+          "custom": {
+            "drawStyle": "bars",
+            "lineWidth": 1,
+            "fillOpacity": 80,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            },
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 12,
+        "y": 1
+      },
+      "id": 3
+    },
+    {
+      "type": "timeseries",
+      "title": "Avg visible time per view (rolling 1h)",
+      "description": "Visible time divided by views over the previous hour, per page.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "interval": "1m",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (page) (increase(site_page_visible_seconds_total[1h])) / sum by (page) (increase(site_page_views_total[1h]))",
+          "legendFormat": "{{page}}",
+          "range": true,
+          "instant": false
         }
       ],
       "options": {
@@ -403,40 +187,42 @@
       },
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
+          "unit": "s",
+          "min": 0,
+          "noValue": "0",
           "custom": {
             "drawStyle": "line",
             "lineWidth": 1,
             "fillOpacity": 10,
             "showPoints": "never",
             "stacking": {
-              "mode": "normal",
+              "mode": "none",
               "group": "A"
-            }
-          },
-          "noValue": "0"
+            },
+            "spanNulls": true
+          }
         },
         "overrides": []
       },
-      "id": 9,
       "gridPos": {
         "h": 8,
         "w": 24,
         "x": 0,
-        "y": 13
-      }
+        "y": 10
+      },
+      "id": 4
     },
     {
       "type": "row",
       "title": "Backend",
       "collapsed": false,
       "panels": [],
-      "id": 10,
+      "id": 5,
       "gridPos": {
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 21
+        "y": 18
       }
     },
     {
@@ -484,12 +270,12 @@
         },
         "overrides": []
       },
-      "id": 11,
+      "id": 6,
       "gridPos": {
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 22
+        "y": 19
       }
     },
     {
@@ -537,12 +323,12 @@
         },
         "overrides": []
       },
-      "id": 12,
+      "id": 7,
       "gridPos": {
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 22
+        "y": 19
       }
     },
     {
@@ -590,12 +376,12 @@
         },
         "overrides": []
       },
-      "id": 13,
+      "id": 8,
       "gridPos": {
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 22
+        "y": 19
       }
     },
     {
@@ -643,12 +429,12 @@
         },
         "overrides": []
       },
-      "id": 14,
+      "id": 9,
       "gridPos": {
         "h": 8,
         "w": 24,
         "x": 0,
-        "y": 30
+        "y": 27
       }
     }
   ],

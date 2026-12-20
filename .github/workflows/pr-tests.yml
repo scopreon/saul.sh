@@ -15,7 +15,7 @@ jobs:
       - name: Build and test
         run: |
           docker compose pull || true
-          docker compose run test
+          docker compose run --build --rm test
 
       - name: Prune unused docker data
         run: docker system prune -f

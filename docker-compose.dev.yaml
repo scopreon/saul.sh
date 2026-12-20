@@ -5,6 +5,8 @@ services:
   backend:
     environment:
       BACKEND_RELOAD: '1'
+    volumes:
+      - ./src:/app/src:ro
 
   frontend:
     build:

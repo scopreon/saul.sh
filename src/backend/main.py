@@ -104,4 +104,8 @@ if __name__ == "__main__":
         reload=BACKEND_RELOAD,
         host="0.0.0.0",
         log_config=LOGGING_CONFIG,
+        # Only nginx can reach the backend, so trust its X-Forwarded-For:
+        # request.client and the access log then show the visitor's IP.
+        proxy_headers=True,
+        forwarded_allow_ips="*",
     )

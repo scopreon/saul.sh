@@ -19,6 +19,7 @@ from .settings import (
     CV_SYNC_INTERVAL,
     CV_URL,
 )
+from .telemetry import router as telemetry_router
 from .tfl import get_arrivals, get_line_status
 
 
@@ -47,6 +48,7 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
 
 
 app = FastAPI(lifespan=lifespan)
+app.include_router(telemetry_router)
 
 # Request count / latency per endpoint, served at /metrics for Prometheus.
 # nginx only proxies /api/ and /ws/, so /metrics is reachable on the internal

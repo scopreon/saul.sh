@@ -18,6 +18,7 @@ LOGGING_CONFIG: dict[str, Any] = {
         },
     },
     "formatters": {
+        "raw": {"format": "%(message)s"},
         "default": {
             "()": "uvicorn.logging.DefaultFormatter",
             "fmt": "%(levelprefix)s %(message)s",
@@ -29,6 +30,11 @@ LOGGING_CONFIG: dict[str, Any] = {
         },
     },
     "handlers": {
+        "raw": {
+            "formatter": "raw",
+            "class": "logging.StreamHandler",
+            "stream": "ext://sys.stdout",
+        },
         "default": {
             "formatter": "default",
             "class": "logging.StreamHandler",
@@ -45,5 +51,7 @@ LOGGING_CONFIG: dict[str, Any] = {
         "uvicorn": {"handlers": ["default"], "level": "INFO", "propagate": False},
         "uvicorn.error": {"level": "INFO"},
         "uvicorn.access": {"handlers": ["access"], "level": "INFO", "propagate": False},
+        # Bare JSON lines, without the "INFO:" prefix.
+        "telemetry": {"handlers": ["raw"], "level": "INFO", "propagate": False},
     },
 }

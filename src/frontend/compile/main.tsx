@@ -6,10 +6,13 @@ import { App as TFLApp } from './tfl/App.tsx';
 import { App as HomeApp } from './home/App.tsx';
 import { App as ProjectsApp } from './projects/App.tsx';
 import { App as CVApp } from './cv/App.tsx';
+import { Telemetry } from './telemetry.tsx';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
+      <Telemetry />
+
       {/* Navigation */}
       <nav>
         <Link to="/">Home</Link>

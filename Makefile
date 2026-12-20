@@ -1,10 +1,14 @@
-.PHONY: lint format test add-pre-commit uv-export dev dev-down prod up-test
+.PHONY: check lint format test frontend-check add-pre-commit uv-export dev dev-down prod up-test
 
 DEV  = docker compose -f docker-compose.yaml -f docker-compose.dev.yaml
 PROD = docker compose -f docker-compose.yaml -f docker-compose.prod.yaml
 
+# Everything the CI backend + frontend jobs run.
+check: lint test frontend-check
+
 lint:
 	uv run ruff check .
+	uv run ruff format --check .
 	uv run mypy .
 
 format:
@@ -13,6 +17,12 @@ format:
 	
 test:
 	uv run pytest -q
+
+frontend-check:
+	npx tsc -b
+	npx eslint src/frontend/compile
+	npx prettier --check src/frontend
+	npm run build
 
 add-pre-commit:
 	uv run pre-commit install

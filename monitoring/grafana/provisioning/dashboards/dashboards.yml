@@ -1,0 +1,10 @@
+apiVersion: 1
+
+providers:
+  - name: saul.sh
+    type: file
+    # Edits made in the UI are lost on restart; change the JSON file instead
+    # (export it from Grafana via Share -> Export).
+    allowUiUpdates: false
+    options:
+      path: /var/lib/grafana/dashboards

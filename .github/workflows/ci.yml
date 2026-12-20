@@ -1,0 +1,85 @@
+name: CI
+
+# Runs on the self-hosted runner. The deploy workflow calls this first.
+on:
+  push:
+    branches-ignore: ['main']
+  pull_request:
+  workflow_call:
+  workflow_dispatch:
+
+jobs:
+  backend:
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - name: Ruff
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+      - name: Mypy
+        run: uv run mypy .
+      - name: Pytest
+        run: uv run pytest -q
+
+  frontend:
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Typecheck
+        run: npx tsc -b
+      - name: ESLint
+        run: npx eslint src/frontend/compile
+      - name: Prettier
+        run: npx prettier --check src/frontend
+      - name: Build
+        run: npm run build
+
+  docker:
+    runs-on: self-hosted
+    env:
+      # Separate compose project so CI never touches the production
+      # containers or image tags on the same Docker daemon.
+      COMPOSE_PROJECT_NAME: saulsh-ci
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compose files are valid
+        run: |
+          docker compose -f docker-compose.yaml -f docker-compose.dev.yaml config -q
+          docker compose -f docker-compose.yaml -f docker-compose.prod.yaml config -q
+          docker compose -f docker-compose.yaml -f docker-compose.test.yaml config -q
+
+      - name: Images build and tests pass inside the image
+        run: |
+          docker compose -f docker-compose.yaml -f docker-compose.dev.yaml build
+          docker compose run --rm test
+
+      - name: nginx configs are valid (dev + prod)
+        run: |
+          make dev-certs/server.crt
+          chmod 644 dev-certs/server.key   # readable by the container's nginx user
+          for env in dev prod; do
+            docker build -q -t nginx-check:$env --build-arg NGINX_ENV=$env -f src/frontend/Dockerfile .
+            docker run --rm --add-host backend:127.0.0.1 \
+              -v "$PWD/dev-certs:/etc/ssl/certs:ro" \
+              -v "$PWD/dev-certs/server.crt:/etc/letsencrypt/live/saul.sh/fullchain.pem:ro" \
+              -v "$PWD/dev-certs/server.key:/etc/letsencrypt/live/saul.sh/privkey.pem:ro" \
+              nginx-check:$env nginx -t
+          done
+
+      - name: Clean up
+        if: always()
+        run: |
+          docker compose -f docker-compose.yaml -f docker-compose.dev.yaml down --rmi local --remove-orphans
+          docker rmi -f nginx-check:dev nginx-check:prod || true
+          docker system prune -f

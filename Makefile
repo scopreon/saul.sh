@@ -38,7 +38,7 @@ dev-down:
 
 prod:
 	$(PROD) build --pull
-	$(PROD) up -d --remove-orphans frontend backend
+	$(PROD) up -d --remove-orphans frontend backend prometheus grafana
 
 dev-certs/server.key:
 	mkdir -p dev-certs

@@ -8,3 +8,10 @@ services:
     volumes:
       - /etc/letsencrypt:/etc/letsencrypt:ro
       - /var/www/certbot:/var/www/certbot:ro
+
+  grafana:
+    environment:
+      GF_SERVER_ROOT_URL: https://saul.sh/dashboard/
+      # From the GRAFANA_ADMIN_PASSWORD repo secret. Only applied when the
+      # grafana-data volume is first created; change it in Grafana after that.
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?set GRAFANA_ADMIN_PASSWORD}

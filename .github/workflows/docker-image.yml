@@ -21,9 +21,10 @@ jobs:
       - name: Build and start containers
         env:
           COMPOSE: docker compose -f docker-compose.yaml -f docker-compose.prod.yaml
+          GRAFANA_ADMIN_PASSWORD: ${{ secrets.GRAFANA_ADMIN_PASSWORD }}
         run: |
           $COMPOSE build --pull
-          $COMPOSE up -d --remove-orphans frontend backend
+          $COMPOSE up -d --remove-orphans frontend backend prometheus grafana
 
       - name: Prune unused docker data
         run: docker system prune -f

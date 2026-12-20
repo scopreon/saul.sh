@@ -14,3 +14,8 @@ services:
         NGINX_ENV: dev
     volumes:
       - ./dev-certs:/etc/ssl/certs:ro
+
+  grafana:
+    environment:
+      GF_SERVER_ROOT_URL: https://localhost/dashboard/
+      GF_SECURITY_ADMIN_PASSWORD: admin

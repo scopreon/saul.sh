@@ -56,7 +56,7 @@ jobs:
       - name: Compose files are valid
         run: |
           docker compose -f docker-compose.yaml -f docker-compose.dev.yaml config -q
-          docker compose -f docker-compose.yaml -f docker-compose.prod.yaml config -q
+          GRAFANA_ADMIN_PASSWORD=ci docker compose -f docker-compose.yaml -f docker-compose.prod.yaml config -q
           docker compose -f docker-compose.yaml -f docker-compose.test.yaml config -q
 
       - name: Images build and tests pass inside the image
@@ -76,6 +76,14 @@ jobs:
               -v "$PWD/dev-certs/server.key:/etc/letsencrypt/live/saul.sh/privkey.pem:ro" \
               nginx-check:$env nginx -t
           done
+
+      - name: Prometheus config is valid
+        run: |
+          docker run --rm -v "$PWD/monitoring/prometheus:/cfg:ro" --entrypoint promtool \
+            prom/prometheus:v3.17.0 check config /cfg/prometheus.yml
+
+      - name: Grafana dashboards are valid JSON
+        run: for f in monitoring/grafana/dashboards/*.json; do python3 -m json.tool "$f" > /dev/null; done
 
       - name: Clean up
         if: always()

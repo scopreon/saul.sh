@@ -4,7 +4,9 @@ from typing import Any
 
 class EndpointFilter(logging.Filter):
     def filter(self, record: logging.LogRecord) -> bool:
-        return record.getMessage().find("/health") == -1
+        message = record.getMessage()
+        # Healthchecks and Prometheus scrapes would otherwise flood the log.
+        return "/health" not in message and "/metrics" not in message
 
 
 LOGGING_CONFIG: dict[str, Any] = {

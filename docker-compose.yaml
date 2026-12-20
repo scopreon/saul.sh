@@ -1,3 +1,7 @@
+# Shared base for every environment. Don't run this file on its own; use
+#   make dev   (docker-compose.yaml + docker-compose.dev.yaml)
+#   make prod  (docker-compose.yaml + docker-compose.prod.yaml)
+
 services:
   backend:
     restart: always
@@ -20,15 +24,9 @@ services:
     build:
       context: .
       dockerfile: ./src/frontend/Dockerfile
-      args:
-        NGINX_ENV: 'prod'
     ports:
       - 80:80
       - 443:443
-    volumes:
-      - ./src:/app/src:ro
-      - /etc/letsencrypt:/etc/letsencrypt:ro
-      - /var/www/certbot:/var/www/certbot:ro
     networks:
       - appnet
     depends_on:

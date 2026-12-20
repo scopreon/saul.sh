@@ -1,4 +1,7 @@
-.PHONY: lint fmt test add-pre-commit uv-export dev-certs
+.PHONY: lint format test add-pre-commit uv-export dev dev-down prod up-test
+
+DEV  = docker compose -f docker-compose.yaml -f docker-compose.dev.yaml
+PROD = docker compose -f docker-compose.yaml -f docker-compose.prod.yaml
 
 lint:
 	uv run ruff check .
@@ -17,6 +20,16 @@ add-pre-commit:
 uv-export:
 	uv export --format requirements.txt > ./requirements.txt
   
+dev: dev-certs/server.crt
+	$(DEV) up --build
+
+dev-down:
+	$(DEV) down
+
+prod:
+	$(PROD) build --pull
+	$(PROD) up -d --remove-orphans frontend backend
+
 dev-certs/server.key:
 	mkdir -p dev-certs
 	openssl genpkey -algorithm RSA -out $@

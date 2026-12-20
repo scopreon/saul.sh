@@ -3,6 +3,8 @@ from pathlib import Path
 
 
 BACKEND_PORT = int(os.getenv("BACKEND_PORT") or "8000")
+# Auto-reload on code changes; only enabled by docker-compose.dev.yaml.
+BACKEND_RELOAD = os.getenv("BACKEND_RELOAD", "0") == "1"
 
 CV_URL = (
     "https://raw.githubusercontent.com/scopreon/CV/main"

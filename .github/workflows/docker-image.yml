@@ -15,10 +15,11 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Build and start containers
+        env:
+          COMPOSE: docker compose -f docker-compose.yaml -f docker-compose.prod.yaml
         run: |
-          docker compose pull || true
-          docker compose build
-          docker compose up -d --remove-orphans frontend backend
+          $COMPOSE build --pull
+          $COMPOSE up -d --remove-orphans frontend backend
 
       - name: Prune unused docker data
         run: docker system prune -f

@@ -6,10 +6,12 @@ from contextlib import asynccontextmanager
 import httpx
 from fastapi import FastAPI, WebSocket
 from fastapi.responses import FileResponse, Response
+from prometheus_fastapi_instrumentator import Instrumentator
 from starlette.websockets import WebSocketDisconnect
 
 from ._types import Direction
 from .logging import LOGGING_CONFIG
+from .metrics import WEBSOCKET_CONNECTIONS
 from .settings import (
     BACKEND_PORT,
     BACKEND_RELOAD,
@@ -46,6 +48,13 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
 
 app = FastAPI(lifespan=lifespan)
 
+# Request count / latency per endpoint, served at /metrics for Prometheus.
+# nginx only proxies /api/ and /ws/, so /metrics is reachable on the internal
+# Docker network but not from the internet.
+Instrumentator(excluded_handlers=["/health", "/metrics"]).instrument(app).expose(
+    app, include_in_schema=False
+)
+
 
 @app.get("/health")
 def health_check() -> dict[str, str]:
@@ -69,6 +78,8 @@ async def ws_get_arrivals(
 ) -> None:
     await websocket.accept()
     logger.info("Opened connection")
+    open_connections = WEBSOCKET_CONNECTIONS.labels(endpoint="arrivals")
+    open_connections.inc()
     try:
         while True:
             raw_data = await get_arrivals(station, line, direction)
@@ -77,6 +88,8 @@ async def ws_get_arrivals(
             await asyncio.sleep(2)
     except WebSocketDisconnect:
         logger.info("Closed connection")
+    finally:
+        open_connections.dec()
 
 
 @app.websocket("/ws/status/{line}")
@@ -86,6 +99,8 @@ async def ws_get_status(
 ) -> None:
     await websocket.accept()
     logger.info("Opened connection")
+    open_connections = WEBSOCKET_CONNECTIONS.labels(endpoint="status")
+    open_connections.inc()
     try:
         while True:
             raw_data = await get_line_status(line)
@@ -93,6 +108,8 @@ async def ws_get_status(
             await asyncio.sleep(2)
     except WebSocketDisconnect:
         logger.info("Closed connection")
+    finally:
+        open_connections.dec()
 
 
 if __name__ == "__main__":

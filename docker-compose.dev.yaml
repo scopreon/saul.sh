@@ -1,0 +1,14 @@
+# Local development: self-signed certs and backend hot reload.
+# Run with `make dev`.
+
+services:
+  backend:
+    environment:
+      BACKEND_RELOAD: '1'
+
+  frontend:
+    build:
+      args:
+        NGINX_ENV: dev
+    volumes:
+      - ./dev-certs:/etc/ssl/certs:ro

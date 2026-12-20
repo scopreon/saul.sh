@@ -12,6 +12,7 @@ from ._types import Direction
 from .logging import LOGGING_CONFIG
 from .settings import (
     BACKEND_PORT,
+    BACKEND_RELOAD,
     CV_PATH,
     CV_SYNC_INTERVAL,
     CV_URL,
@@ -100,7 +101,7 @@ if __name__ == "__main__":
     uvicorn.run(
         "src.backend.main:app",
         port=BACKEND_PORT,
-        reload=True,
+        reload=BACKEND_RELOAD,
         host="0.0.0.0",
         log_config=LOGGING_CONFIG,
     )

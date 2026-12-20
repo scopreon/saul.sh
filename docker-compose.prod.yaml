@@ -1,0 +1,10 @@
+# Production on the self-hosted runner. Run with `make prod` (CI does this).
+
+services:
+  frontend:
+    build:
+      args:
+        NGINX_ENV: prod
+    volumes:
+      - /etc/letsencrypt:/etc/letsencrypt:ro
+      - /var/www/certbot:/var/www/certbot:ro

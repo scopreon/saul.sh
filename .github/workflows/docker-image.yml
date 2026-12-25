@@ -7,6 +7,13 @@ on:
   schedule:
     - cron: '0 2 * * *'
 
+# One deploy at a time. A running deploy always finishes (cancelling halfway
+# could leave production half-updated); of the deploys waiting behind it,
+# GitHub keeps only the newest.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
 jobs:
   checks:
     uses: ./.github/workflows/ci.yml

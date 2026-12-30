@@ -40,25 +40,27 @@ services:
   # ---------------------------------------------------------- monitoring
 
   prometheus:
-    image: prom/prometheus:v3.17.0
+    build:
+      context: ./monitoring
+      target: prometheus
     restart: always
     command:
       - --config.file=/etc/prometheus/prometheus.yml
       - --storage.tsdb.path=/prometheus
       - --storage.tsdb.retention.time=90d
     volumes:
-      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - prometheus-data:/prometheus
     networks:
       - appnet
 
   # Log database: nginx access logs, backend logs, telemetry events.
   loki:
-    image: grafana/loki:3.7.11
+    build:
+      context: ./monitoring
+      target: loki
     restart: always
     command: -config.file=/etc/loki/loki.yml
     volumes:
-      - ./monitoring/loki/loki.yml:/etc/loki/loki.yml:ro
       - loki-data:/loki
     networks:
       - appnet
@@ -66,14 +68,15 @@ services:
   # Ships every container's stdout to Loki. Needs the Docker socket (read-only)
   # to find containers and read their output.
   alloy:
-    image: grafana/alloy:v1.23.0
+    build:
+      context: ./monitoring
+      target: alloy
     restart: always
     command:
       - run
       - --storage.path=/var/lib/alloy/data
       - /etc/alloy/config.alloy
     volumes:
-      - ./monitoring/alloy/config.alloy:/etc/alloy/config.alloy:ro
       - /var/run/docker.sock:/var/run/docker.sock:ro
       - alloy-data:/var/lib/alloy/data
     networks:
@@ -83,17 +86,17 @@ services:
 
   # Served by nginx at /dashboard/, login required. No published port.
   grafana:
-    image: grafana/grafana:13.3.3
+    build:
+      context: ./monitoring
+      target: grafana
     restart: always
     environment:
       GF_SERVER_SERVE_FROM_SUB_PATH: 'true'
       GF_SECURITY_COOKIE_SECURE: 'true'
       GF_USERS_ALLOW_SIGN_UP: 'false'
       GF_AUTH_ANONYMOUS_ENABLED: 'false'
-      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/saul-sh.json
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/grafana/dashboards/saul-sh.json
     volumes:
-      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
-      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
       - grafana-data:/var/lib/grafana
     networks:
       - appnet

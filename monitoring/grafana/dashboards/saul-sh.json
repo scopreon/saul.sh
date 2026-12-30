@@ -125,9 +125,9 @@
           "min": 0,
           "noValue": "0",
           "custom": {
-            "drawStyle": "line",
+            "drawStyle": "bars",
             "lineWidth": 1,
-            "fillOpacity": 10,
+            "fillOpacity": 80,
             "showPoints": "never",
             "stacking": {
               "mode": "none",
@@ -289,24 +289,14 @@
       ],
       "transformations": [
         {
-          "id": "reduce",
-          "options": {
-            "mode": "seriesToRows",
-            "reducers": [
-              "lastNotNull"
-            ],
-            "labelsToFields": true
-          }
-        },
-        {
           "id": "organize",
           "options": {
             "excludeByName": {
-              "Field": true
+              "Time": true
             },
             "renameByName": {
               "remote_addr": "Remote Addr",
-              "Last *": "Requests"
+              "Value #A": "Requests"
             }
           }
         },
@@ -362,24 +352,14 @@
       ],
       "transformations": [
         {
-          "id": "reduce",
-          "options": {
-            "mode": "seriesToRows",
-            "reducers": [
-              "lastNotNull"
-            ],
-            "labelsToFields": true
-          }
-        },
-        {
           "id": "organize",
           "options": {
             "excludeByName": {
-              "Field": true
+              "Time": true
             },
             "renameByName": {
               "referer": "Referer",
-              "Last *": "Requests"
+              "Value #A": "Requests"
             }
           }
         },
@@ -435,24 +415,14 @@
       ],
       "transformations": [
         {
-          "id": "reduce",
-          "options": {
-            "mode": "seriesToRows",
-            "reducers": [
-              "lastNotNull"
-            ],
-            "labelsToFields": true
-          }
-        },
-        {
           "id": "organize",
           "options": {
             "excludeByName": {
-              "Field": true
+              "Time": true
             },
             "renameByName": {
               "uri": "Path",
-              "Last *": "Hits"
+              "Value #A": "Hits"
             }
           }
         },
@@ -508,24 +478,14 @@
       ],
       "transformations": [
         {
-          "id": "reduce",
-          "options": {
-            "mode": "seriesToRows",
-            "reducers": [
-              "lastNotNull"
-            ],
-            "labelsToFields": true
-          }
-        },
-        {
           "id": "organize",
           "options": {
             "excludeByName": {
-              "Field": true
+              "Time": true
             },
             "renameByName": {
               "user_agent": "User Agent",
-              "Last *": "Requests"
+              "Value #A": "Requests"
             }
           }
         },

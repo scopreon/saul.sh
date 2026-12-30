@@ -7,4 +7,4 @@ providers:
     # (export it from Grafana via Share -> Export).
     allowUiUpdates: false
     options:
-      path: /var/lib/grafana/dashboards
+      path: /etc/grafana/dashboards

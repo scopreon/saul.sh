@@ -15,7 +15,7 @@
   "panels": [
     {
       "type": "row",
-      "title": "Pages",
+      "title": "Traffic (nginx access log)",
       "collapsed": false,
       "panels": [],
       "gridPos": {
@@ -25,6 +25,620 @@
         "y": 0
       },
       "id": 1
+    },
+    {
+      "type": "timeseries",
+      "title": "Requests by status",
+      "description": "Every request nginx served, per time bucket, by HTTP status. Legend shows totals for the range.",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "interval": "1m",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum by (status) (count_over_time({service=\"frontend\"} |= \"remote_addr\" | json | __error__=\"\" [$__interval]))",
+          "legendFormat": "{{status}}",
+          "queryType": "range"
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true,
+          "calcs": [
+            "sum"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "noValue": "0",
+          "custom": {
+            "drawStyle": "bars",
+            "lineWidth": 1,
+            "fillOpacity": 80,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 1
+      },
+      "id": 2
+    },
+    {
+      "type": "timeseries",
+      "title": "Unique visitor IPs",
+      "description": "Distinct client IPs per time bucket.",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "interval": "1m",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "count(sum by (remote_addr) (count_over_time({service=\"frontend\"} |= \"remote_addr\" | json | __error__=\"\" [$__interval])))",
+          "legendFormat": "IPs",
+          "queryType": "range"
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "noValue": "0",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 1
+      },
+      "id": 3
+    },
+    {
+      "type": "timeseries",
+      "title": "Requests by IP (top 10)",
+      "description": "The 10 busiest client IPs per time bucket.",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "interval": "1m",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "topk(10, sum by (remote_addr) (count_over_time({service=\"frontend\"} |= \"remote_addr\" | json | __error__=\"\" [$__interval])))",
+          "legendFormat": "{{remote_addr}}",
+          "queryType": "range"
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true,
+          "calcs": [
+            "sum"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "noValue": "0",
+          "custom": {
+            "drawStyle": "bars",
+            "lineWidth": 1,
+            "fillOpacity": 80,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 9
+      },
+      "id": 4
+    },
+    {
+      "type": "timeseries",
+      "title": "Page loads by route",
+      "description": "Full page loads of the site's routes, from nginx. Unlike page views, this includes bots and anything that doesn't run JavaScript, but not navigation inside the app.",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "interval": "1m",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum by (uri) (count_over_time({service=\"frontend\"} |= \"remote_addr\" | json | __error__=\"\" | path = \"/index.html\" | uri =~ \"^/(cv|projects|tfl)?/?(\\\\?.*)?$\" [$__interval]))",
+          "legendFormat": "{{uri}}",
+          "queryType": "range"
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true,
+          "calcs": [
+            "sum"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "noValue": "0",
+          "custom": {
+            "drawStyle": "bars",
+            "lineWidth": 1,
+            "fillOpacity": 80,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 9
+      },
+      "id": 5
+    },
+    {
+      "type": "table",
+      "title": "Top IPs",
+      "description": "Most active client IPs in the selected range.",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "topk(25, sum by (remote_addr) (count_over_time({service=\"frontend\"} |= \"remote_addr\" | json | __error__=\"\" [$__range])))",
+          "legendFormat": "",
+          "queryType": "instant"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "reduce",
+          "options": {
+            "mode": "seriesToRows",
+            "reducers": [
+              "lastNotNull"
+            ],
+            "labelsToFields": true
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Field": true
+            },
+            "renameByName": {
+              "remote_addr": "Remote Addr",
+              "Last *": "Requests"
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "Requests",
+                "desc": true
+              }
+            ]
+          }
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "No requests"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 8,
+        "x": 0,
+        "y": 17
+      },
+      "id": 6
+    },
+    {
+      "type": "table",
+      "title": "Top referrers",
+      "description": "Where visitors came from (other sites only).",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "topk(25, sum by (referer) (count_over_time({service=\"frontend\"} |= \"remote_addr\" | json | __error__=\"\" | referer != \"\" | referer !~ \"https?://(www\\\\.)?(saul\\\\.sh|localhost).*\" [$__range])))",
+          "legendFormat": "",
+          "queryType": "instant"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "reduce",
+          "options": {
+            "mode": "seriesToRows",
+            "reducers": [
+              "lastNotNull"
+            ],
+            "labelsToFields": true
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Field": true
+            },
+            "renameByName": {
+              "referer": "Referer",
+              "Last *": "Requests"
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "Requests",
+                "desc": true
+              }
+            ]
+          }
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "No requests"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 8,
+        "x": 8,
+        "y": 17
+      },
+      "id": 7
+    },
+    {
+      "type": "table",
+      "title": "Unknown paths (scanners/bots)",
+      "description": "Requests for paths that aren't one of the site's routes or files (nginx answers them with the app, so they never 404). Mostly vulnerability scanners.",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "topk(25, sum by (uri) (count_over_time({service=\"frontend\"} |= \"remote_addr\" | json | __error__=\"\" | path = \"/index.html\" | uri !~ \"^/(cv|projects|tfl)?/?(\\\\?.*)?$\" [$__range])))",
+          "legendFormat": "",
+          "queryType": "instant"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "reduce",
+          "options": {
+            "mode": "seriesToRows",
+            "reducers": [
+              "lastNotNull"
+            ],
+            "labelsToFields": true
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Field": true
+            },
+            "renameByName": {
+              "uri": "Path",
+              "Last *": "Hits"
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "Hits",
+                "desc": true
+              }
+            ]
+          }
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "No requests"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 8,
+        "x": 16,
+        "y": 17
+      },
+      "id": 8
+    },
+    {
+      "type": "table",
+      "title": "Top user agents",
+      "description": "Browsers, bots and scripts by request count.",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "topk(25, sum by (user_agent) (count_over_time({service=\"frontend\"} |= \"remote_addr\" | json | __error__=\"\" [$__range])))",
+          "legendFormat": "",
+          "queryType": "instant"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "reduce",
+          "options": {
+            "mode": "seriesToRows",
+            "reducers": [
+              "lastNotNull"
+            ],
+            "labelsToFields": true
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Field": true
+            },
+            "renameByName": {
+              "user_agent": "User Agent",
+              "Last *": "Requests"
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "Requests",
+                "desc": true
+              }
+            ]
+          }
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "No requests"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 24,
+        "x": 0,
+        "y": 26
+      },
+      "id": 9
+    },
+    {
+      "type": "logs",
+      "title": "Access log",
+      "description": "Every request, newest first. Expand a line for all fields.",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "{service=\"frontend\"} |= \"remote_addr\" | json | __error__=\"\" | line_format \"{{.remote_addr}}  {{.status}}  {{.method}} {{.uri}}  ref={{.referer}}  ua={{.user_agent}}\"",
+          "legendFormat": "",
+          "queryType": "range"
+        }
+      ],
+      "options": {
+        "showTime": true,
+        "wrapLogMessage": true,
+        "sortOrder": "Descending",
+        "enableLogDetails": true
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 24,
+        "x": 0,
+        "y": 35
+      },
+      "id": 10
+    },
+    {
+      "type": "logs",
+      "title": "Telemetry events",
+      "description": "Page views and visible time reported by browsers. Filter by a session id to follow one visit.",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "{service=\"backend\"} |= \"\\\"session\\\"\" | json | __error__=\"\" | line_format \"{{.ip}}  {{.session}}  {{.event}} {{.page}} {{if .seconds}}{{.seconds}}s{{end}} {{if .referrer}}ref={{.referrer}}{{end}}\"",
+          "legendFormat": "",
+          "queryType": "range"
+        }
+      ],
+      "options": {
+        "showTime": true,
+        "wrapLogMessage": true,
+        "sortOrder": "Descending",
+        "enableLogDetails": true
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 24,
+        "x": 0,
+        "y": 45
+      },
+      "id": 11
+    },
+    {
+      "type": "row",
+      "title": "Pages",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 55
+      },
+      "id": 12
     },
     {
       "type": "timeseries",
@@ -85,9 +699,9 @@
         "h": 9,
         "w": 12,
         "x": 0,
-        "y": 1
+        "y": 56
       },
-      "id": 2
+      "id": 13
     },
     {
       "type": "timeseries",
@@ -148,9 +762,9 @@
         "h": 9,
         "w": 12,
         "x": 12,
-        "y": 1
+        "y": 56
       },
-      "id": 3
+      "id": 14
     },
     {
       "type": "timeseries",
@@ -208,21 +822,21 @@
         "h": 8,
         "w": 24,
         "x": 0,
-        "y": 10
+        "y": 65
       },
-      "id": 4
+      "id": 15
     },
     {
       "type": "row",
       "title": "Backend",
       "collapsed": false,
       "panels": [],
-      "id": 5,
+      "id": 16,
       "gridPos": {
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 18
+        "y": 73
       }
     },
     {
@@ -270,12 +884,12 @@
         },
         "overrides": []
       },
-      "id": 6,
+      "id": 17,
       "gridPos": {
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 19
+        "y": 74
       }
     },
     {
@@ -323,12 +937,12 @@
         },
         "overrides": []
       },
-      "id": 7,
+      "id": 18,
       "gridPos": {
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 19
+        "y": 74
       }
     },
     {
@@ -376,12 +990,12 @@
         },
         "overrides": []
       },
-      "id": 8,
+      "id": 19,
       "gridPos": {
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 19
+        "y": 74
       }
     },
     {
@@ -429,12 +1043,12 @@
         },
         "overrides": []
       },
-      "id": 9,
+      "id": 20,
       "gridPos": {
         "h": 8,
         "w": 24,
         "x": 0,
-        "y": 27
+        "y": 82
       }
     }
   ],

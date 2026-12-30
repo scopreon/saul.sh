@@ -82,6 +82,13 @@ jobs:
           docker run --rm -v "$PWD/monitoring/prometheus:/cfg:ro" --entrypoint promtool \
             prom/prometheus:v3.17.0 check config /cfg/prometheus.yml
 
+      - name: Loki and Alloy configs are valid
+        run: |
+          docker run --rm -v "$PWD/monitoring/loki:/cfg:ro" \
+            grafana/loki:3.7.11 -config.file=/cfg/loki.yml -verify-config
+          docker run --rm -v "$PWD/monitoring/alloy:/cfg:ro" \
+            grafana/alloy:v1.23.0 fmt /cfg/config.alloy > /dev/null
+
       - name: Grafana dashboards are valid JSON
         run: for f in monitoring/grafana/dashboards/*.json; do python3 -m json.tool "$f" > /dev/null; done
 

@@ -66,7 +66,8 @@ services:
       - appnet
 
   # Ships every container's stdout to Loki. Needs the Docker socket (read-only)
-  # to find containers and read their output.
+  # to find containers and read their output. Also exports host CPU/RAM/disk
+  # metrics for Prometheus.
   alloy:
     build:
       context: ./monitoring
@@ -75,6 +76,8 @@ services:
     command:
       - run
       - --storage.path=/var/lib/alloy/data
+      # Default is loopback only; Prometheus scrapes the host metrics from here.
+      - --server.http.listen-addr=0.0.0.0:12345
       - /etc/alloy/config.alloy
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro

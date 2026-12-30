@@ -14,7 +14,8 @@ Prometheus scrapes the backend's `/metrics` every 15s. Alloy ships every
 container's logs (nginx JSON access log, backend, telemetry events) to Loki.
 Both keep 90 days of data.
 Grafana is at https://saul.sh/dashboard/ (log in as `admin`) and opens on the
-**saul.sh** dashboard, defined in `monitoring/grafana/dashboards/`.
+**saul.sh** dashboard; **Machine** shows the host's CPU, memory and disk. Both
+are defined in `monitoring/grafana/dashboards/`.
 Locally, `make dev` serves it at https://localhost/dashboard/ (`admin` / `admin`).
 
 The production admin password comes from the `GRAFANA_ADMIN_PASSWORD` repo

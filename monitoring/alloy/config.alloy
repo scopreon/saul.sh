@@ -38,3 +38,10 @@ loki.write "default" {
     url = "http://loki:3100/loki/api/v1/push"
   }
 }
+
+// Machine metrics (built-in node_exporter), scraped by Prometheus. These /proc
+// files aren't namespaced, so they describe the host even from in a container.
+// Network counters are namespaced, so they are left out.
+prometheus.exporter.unix "host" {
+  set_collectors = ["cpu", "diskstats", "filesystem", "loadavg", "meminfo", "stat"]
+}

@@ -10,3 +10,9 @@ scrape_configs:
   - job_name: backend
     static_configs:
       - targets: ['backend:8000']
+
+  # CPU, memory and disk of the machine, from Alloy's built-in node_exporter.
+  - job_name: host
+    metrics_path: /api/v0/component/prometheus.exporter.unix.host/metrics
+    static_configs:
+      - targets: ['alloy:12345']

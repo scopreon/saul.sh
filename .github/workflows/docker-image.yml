@@ -31,7 +31,7 @@ jobs:
           GRAFANA_ADMIN_PASSWORD: ${{ secrets.GRAFANA_ADMIN_PASSWORD }}
         run: |
           $COMPOSE build --pull
-          $COMPOSE up -d --remove-orphans frontend backend prometheus grafana
+          $COMPOSE up -d --remove-orphans frontend backend prometheus grafana loki alloy
 
       - name: Prune unused docker data
         run: docker system prune -f

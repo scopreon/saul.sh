@@ -52,6 +52,35 @@ services:
     networks:
       - appnet
 
+  # Log database: nginx access logs, backend logs, telemetry events.
+  loki:
+    image: grafana/loki:3.7.11
+    restart: always
+    command: -config.file=/etc/loki/loki.yml
+    volumes:
+      - ./monitoring/loki/loki.yml:/etc/loki/loki.yml:ro
+      - loki-data:/loki
+    networks:
+      - appnet
+
+  # Ships every container's stdout to Loki. Needs the Docker socket (read-only)
+  # to find containers and read their output.
+  alloy:
+    image: grafana/alloy:v1.23.0
+    restart: always
+    command:
+      - run
+      - --storage.path=/var/lib/alloy/data
+      - /etc/alloy/config.alloy
+    volumes:
+      - ./monitoring/alloy/config.alloy:/etc/alloy/config.alloy:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - alloy-data:/var/lib/alloy/data
+    networks:
+      - appnet
+    depends_on:
+      - loki
+
   # Served by nginx at /dashboard/, login required. No published port.
   grafana:
     image: grafana/grafana:13.3.3
@@ -70,6 +99,7 @@ services:
       - appnet
     depends_on:
       - prometheus
+      - loki
 
 networks:
   appnet:
@@ -78,3 +108,5 @@ networks:
 volumes:
   prometheus-data:
   grafana-data:
+  loki-data:
+  alloy-data:

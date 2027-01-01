@@ -7,6 +7,9 @@ on:
   schedule:
     - cron: '0 2 * * *'
 
+permissions:
+  contents: read
+
 # One deploy at a time. A running deploy always finishes (cancelling halfway
 # could leave production half-updated); of the deploys waiting behind it,
 # GitHub keeps only the newest.
@@ -35,3 +38,10 @@ jobs:
 
       - name: Prune unused docker data
         run: docker system prune -f
+
+      # nginx only reads the certificate at startup, so pick up renewals here.
+      - name: Reload nginx
+        env:
+          COMPOSE: docker compose -f docker-compose.yaml -f docker-compose.prod.yaml
+          GRAFANA_ADMIN_PASSWORD: ${{ secrets.GRAFANA_ADMIN_PASSWORD }}
+        run: $COMPOSE exec -T frontend nginx -s reload

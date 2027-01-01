@@ -1,4 +1,4 @@
-FROM node:alpine AS build
+FROM node:22-alpine AS build
 
 COPY ./package.json \
     ./package-lock.json \
@@ -13,7 +13,7 @@ COPY ./src/frontend /app/src/frontend
 
 WORKDIR /app
 RUN --mount=type=cache,target=/root/.npm \
-    npm install .
+    npm ci
 RUN npm run build
 
 FROM nginx/nginx-unprivileged

@@ -1,3 +1,4 @@
+import asyncio
 import datetime
 import inspect
 
@@ -206,3 +207,17 @@ async def test_function_kwargs_async() -> None:
         # different kwargs leads to new computation
         assert await f(1, x=4, y=3) == 8
         assert counter == 2
+
+
+@pytest.mark.asyncio
+async def test_concurrent_misses_share_one_call_async() -> None:
+    counter = 0
+
+    @aio_cache_with_ttl(ttl=10)
+    async def f() -> int:
+        nonlocal counter
+        counter += 1
+        await asyncio.sleep(0)
+        return counter
+
+    assert await asyncio.gather(f(), f(), f()) == [1, 1, 1]

@@ -98,6 +98,8 @@ services:
       GF_SECURITY_COOKIE_SECURE: 'true'
       GF_USERS_ALLOW_SIGN_UP: 'false'
       GF_AUTH_ANONYMOUS_ENABLED: 'false'
+      # Would be public at /dashboard/metrics, without a login.
+      GF_METRICS_ENABLED: 'false'
       GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/grafana/dashboards/saul-sh.json
     volumes:
       - grafana-data:/var/lib/grafana

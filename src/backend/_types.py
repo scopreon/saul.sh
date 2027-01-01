@@ -4,6 +4,19 @@ from pydantic import BaseModel
 
 
 Direction = Literal["inbound", "outbound", "all"]
+Line = Literal[
+    "bakerloo",
+    "central",
+    "circle",
+    "district",
+    "hammersmith-city",
+    "jubilee",
+    "metropolitan",
+    "northern",
+    "piccadilly",
+    "victoria",
+    "waterloo-city",
+]
 
 
 class TrainArrival(BaseModel):

@@ -408,7 +408,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "topk(25, sum by (uri) (count_over_time({service=\"frontend\"} |= \"remote_addr\" | json | __error__=\"\" | path = \"/index.html\" | uri !~ \"^/(cv|projects|tfl)?/?(\\\\?.*)?$\" [$__range])))",
+          "expr": "topk(25, sum by (uri) (count_over_time({service=\"frontend\"} |= \"remote_addr\" | json | __error__=\"\" | path = \"/index.html\" or status = 404 | uri !~ \"^/(cv|projects|tfl)?/?(\\\\?.*)?$\" [$__range])))",
           "legendFormat": "",
           "queryType": "instant"
         }

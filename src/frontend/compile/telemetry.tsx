@@ -20,6 +20,8 @@ function send(event: {
   seconds?: number;
   referrer?: string;
 }): void {
+  // Skip automated browsers; only real visitors are interesting.
+  if (navigator.webdriver) return;
   try {
     const body = JSON.stringify({ ...event, session: sessionId() });
     // sendBeacon is delivered even while the page is closing.

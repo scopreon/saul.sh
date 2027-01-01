@@ -222,7 +222,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "sum by (uri) (count_over_time({service=\"frontend\"} |= \"remote_addr\" | json | __error__=\"\" | path = \"/index.html\" | uri =~ \"^/(cv|projects|tfl)?/?(\\\\?.*)?$\" [$__interval]))",
+          "expr": "sum by (uri) (count_over_time({service=\"frontend\"} |= \"remote_addr\" | json | __error__=\"\" | path =~ \"/(index|tfl).html\" | uri =~ \"^/(cv|projects|tfl)?/?(\\\\?.*)?$\" [$__interval]))",
           "legendFormat": "{{uri}}",
           "queryType": "range"
         }

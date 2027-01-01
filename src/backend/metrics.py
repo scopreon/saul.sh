@@ -27,7 +27,5 @@ PAGE_VISIBLE_SECONDS = Counter(
 
 
 def normalise_page(path: str) -> str:
-    path = path.split("?", 1)[0].split("#", 1)[0]
-    if len(path) > 1:
-        path = path.rstrip("/")
+    path = path.rstrip("/") or "/"
     return path if path in KNOWN_PAGES else "other"

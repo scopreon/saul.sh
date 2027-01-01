@@ -2,8 +2,8 @@ import json
 import logging
 from typing import Literal
 
-from fastapi import APIRouter, Request, Response
-from pydantic import BaseModel, Field, ValidationError
+from fastapi import APIRouter, Request
+from pydantic import BaseModel, Field
 
 from .metrics import PAGE_VIEWS, PAGE_VISIBLE_SECONDS, normalise_page
 
@@ -13,7 +13,6 @@ logger = logging.getLogger("telemetry")
 
 router = APIRouter()
 
-MAX_BODY_BYTES = 4096
 MAX_SECONDS = 6 * 60 * 60
 
 
@@ -27,17 +26,7 @@ class TelemetryEvent(BaseModel):
 
 
 @router.post("/api/telemetry", status_code=204)
-async def post_telemetry(request: Request) -> Response:
-    # The frontend sends with navigator.sendBeacon, which posts text/plain, so
-    # the JSON body is parsed by hand rather than as a typed body parameter.
-    body = await request.body()
-    if len(body) > MAX_BODY_BYTES:
-        return Response(status_code=413)
-    try:
-        event = TelemetryEvent.model_validate_json(body)
-    except ValidationError:
-        return Response(status_code=400)
-
+async def post_telemetry(event: TelemetryEvent, request: Request) -> None:
     page = normalise_page(event.page)
     if event.event == "view":
         PAGE_VIEWS.labels(page=page).inc()
@@ -47,15 +36,11 @@ async def post_telemetry(request: Request) -> Response:
     logger.info(
         json.dumps(
             {
-                "event": event.event,
+                **event.model_dump(),
                 "page": page,
                 "raw_page": event.page,
-                "seconds": event.seconds,
-                "session": event.session,
-                "referrer": event.referrer,
                 "ip": request.client.host if request.client else None,
                 "user_agent": request.headers.get("user-agent"),
             }
         )
     )
-    return Response(status_code=204)

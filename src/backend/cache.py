@@ -1,5 +1,7 @@
+import asyncio
 import inspect
 import time
+from collections import defaultdict
 from collections.abc import Callable, Coroutine
 from dataclasses import dataclass
 from functools import update_wrapper
@@ -75,18 +77,16 @@ class CachedAsyncFunction[**P, T_co]:
         self._ttl = ttl
         self._sig = inspect.signature(f)
         self._cache: dict[tuple, CacheEntry[T_co]] = {}
-        self._lock = Lock()
+        # One lock per key, so callers that miss together share a single call.
+        self._locks: defaultdict[tuple, asyncio.Lock] = defaultdict(asyncio.Lock)
 
         update_wrapper(self, f)
         inspect.markcoroutinefunction(self)  # maybe a hack
 
     def clear_cache(self) -> None:
-        with self._lock:
-            self._cache.clear()
+        self._cache.clear()
 
     async def __call__(self, *args: P.args, **kwargs: P.kwargs) -> T_co:
-        now = time.monotonic()
-
         bound = self._sig.bind(*args, **kwargs)
         bound.apply_defaults()
         hashed = tuple(
@@ -101,20 +101,15 @@ class CachedAsyncFunction[**P, T_co]:
             for name in self._sig.parameters
         )
 
-        with self._lock:
+        async with self._locks[hashed]:
+            now = time.monotonic()
             entry = self._cache.get(hashed)
             if entry and entry.creation_time + self._ttl > now:
                 return entry.result
 
-        result = await self._f(*args, **kwargs)
-
-        with self._lock:
-            entry = self._cache.get(hashed)
-            if entry and entry.creation_time + self._ttl > now:
-                return entry.result
+            result = await self._f(*args, **kwargs)
             self._cache[hashed] = CacheEntry(now, result)
-
-        return result
+            return result
 
 
 def cache_with_ttl(

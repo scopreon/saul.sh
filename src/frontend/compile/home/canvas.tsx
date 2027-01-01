@@ -233,7 +233,8 @@ export default function Canvas({ width, height }: CanvasProps) {
     canvas.width = Math.floor(width * dpr);
     canvas.height = Math.floor(height * dpr);
     canvas.style.width = `${width}px`;
-    canvas.style.height = `${height}px`;
+    canvas.style.maxWidth = '100%'; // the height follows, keeping the shape
+    canvas.style.touchAction = 'none'; // let touches drag instead of scroll
     gl.viewport(0, 0, canvas.width, canvas.height);
 
     // Draw initial scene
@@ -247,22 +248,14 @@ export default function Canvas({ width, height }: CanvasProps) {
       // Mouse position in pixel coordinates
       const mouseX = e.clientX - rect.left;
       const mouseY = e.clientY - rect.top;
-      console.log(e.clientX, rect.left, canvas.width);
 
       // Convert to normalized coordinates [-0.5, 0.5]
       const nx = (mouseX / rect.width - 0.5) * (canvas.width / canvas.height);
       const ny = 0.5 - mouseY / rect.height; // flip Y
 
-      // // Apply aspect ratio
-      // nx *= canvas.width / canvas.height;
-
       const zoomFactor = Math.exp(-e.deltaY * 0.001);
 
       // Adjust offset so point under mouse stays fixed
-      // offsetRef.current.x =
-      //   offsetRef.current.x + (nx * (1 - 1 / zoomFactor)) / zoomRef.current;
-      // offsetRef.current.y =
-      //   offsetRef.current.y + (ny * (1 - 1 / zoomFactor)) / zoomRef.current;
       offsetRef.current.x =
         nx / zoomRef.current -
         nx / (zoomRef.current * zoomFactor) +
@@ -271,8 +264,6 @@ export default function Canvas({ width, height }: CanvasProps) {
         ny / zoomRef.current -
         ny / (zoomRef.current * zoomFactor) +
         offsetRef.current.y;
-      // console.log(offsetRef.current);
-      console.log(nx, ny);
       // Update zoom
       zoomRef.current *= zoomFactor;
 
@@ -282,38 +273,37 @@ export default function Canvas({ width, height }: CanvasProps) {
     canvas.addEventListener('wheel', handleWheel);
 
     // Drag to pan
-    const handleMouseDown = (e: MouseEvent) => {
+    const handlePointerDown = (e: PointerEvent) => {
       isDragging.current = true;
       lastMouse.current = { x: e.clientX, y: e.clientY };
     };
 
-    const handleMouseUp = () => {
+    const handlePointerUp = () => {
       isDragging.current = false;
     };
 
-    const handleMouseMove = (e: MouseEvent) => {
+    const handlePointerMove = (e: PointerEvent) => {
       if (!isDragging.current) return;
-      const dx = (e.clientX - lastMouse.current.x) / canvas.width;
-      const dy = (e.clientY - lastMouse.current.y) / canvas.height;
+      const dx = (e.clientX - lastMouse.current.x) / canvas.clientWidth;
+      const dy = (e.clientY - lastMouse.current.y) / canvas.clientHeight;
       const aspectRatio = canvas.width / canvas.height;
 
-      offsetRef.current.x -= ((dx * aspectRatio) / zoomRef.current) * 2;
-      offsetRef.current.y += (dy / zoomRef.current) * 2;
+      offsetRef.current.x -= (dx * aspectRatio) / zoomRef.current;
+      offsetRef.current.y += dy / zoomRef.current;
       lastMouse.current = { x: e.clientX, y: e.clientY };
 
-      console.log(offsetRef.current);
       drawScene(gl, programInfo, buffers, zoomRef.current, offsetRef.current);
     };
 
-    canvas.addEventListener('mousedown', handleMouseDown);
-    window.addEventListener('mouseup', handleMouseUp);
-    canvas.addEventListener('mousemove', handleMouseMove);
+    canvas.addEventListener('pointerdown', handlePointerDown);
+    window.addEventListener('pointerup', handlePointerUp);
+    canvas.addEventListener('pointermove', handlePointerMove);
 
     return () => {
-      // canvas.removeEventListener('wheel', handleWheel);
-      canvas.removeEventListener('mousedown', handleMouseDown);
-      window.removeEventListener('mouseup', handleMouseUp);
-      canvas.removeEventListener('mousemove', handleMouseMove);
+      canvas.removeEventListener('wheel', handleWheel);
+      canvas.removeEventListener('pointerdown', handlePointerDown);
+      window.removeEventListener('pointerup', handlePointerUp);
+      canvas.removeEventListener('pointermove', handlePointerMove);
     };
   }, [width, height]);
 

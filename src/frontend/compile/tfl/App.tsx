@@ -2,95 +2,88 @@ import Entry from './entry.tsx';
 import './App.css';
 import { useState, useEffect } from 'react';
 
+const RECONNECT_MS = 5000;
+
 interface TflData {
   destination: string;
   time: number;
 }
 
-interface LineData {
-  station: string;
-  direction: string;
+interface LineStatus {
   status: string;
   description: string;
 }
 
+/** Morning commute before noon, the way home after. */
+function commute() {
+  return new Date().getHours() < 12
+    ? { station: 'edgware', direction: 'inbound' }
+    : { station: "King's Cross St. Pancras", direction: 'outbound' };
+}
+
+/** Listen to a websocket, reconnecting if it drops. Returns a cleanup. */
+function subscribe(path: string, onMessage: (data: string) => void) {
+  let socket: WebSocket;
+  let timer: number;
+  const connect = () => {
+    socket = new WebSocket(location.origin.replace('http', 'ws') + path);
+    socket.onmessage = (event) => onMessage(event.data);
+    socket.onclose = () => {
+      timer = window.setTimeout(connect, RECONNECT_MS);
+    };
+  };
+  connect();
+  return () => {
+    clearTimeout(timer);
+    socket.onclose = null;
+    socket.close();
+  };
+}
+
 export function App() {
+  const [{ station, direction }] = useState(commute);
   const [arrivals, setArrivals] = useState<TflData[]>([]);
-  const [lineInfo, setLineInfo] = useState<LineData>({
-    station: '-',
-    direction: '-',
-    status: 'LOADING',
-    description: 'LOADING',
+  const [line, setLine] = useState<LineStatus>({
+    status: 'Loading...',
+    description: '',
   });
 
-  useEffect(() => {
-    const date = new Date();
-    let start_station = '';
-    let direction = '';
-    if (date.getHours() < 12) {
-      start_station = 'edgware';
-      direction = 'inbound';
-    } else {
-      start_station = "King's Cross St. Pancras";
-      direction = 'outbound';
-    }
-    const arrivalsSocket = new WebSocket(
-      `/ws/arrivals/${start_station}/northern/${direction}`
-    );
+  useEffect(
+    () => subscribe('/ws/status/northern', (data) => setLine(JSON.parse(data))),
+    []
+  );
 
-    const statusSocket = new WebSocket('/ws/status/northern');
-
-    statusSocket.addEventListener('message', (event) => {
-      const data = JSON.parse(event.data);
-      setLineInfo({
-        station: start_station,
-        direction: direction,
-        status: data.status,
-        description: data.description,
-      });
-    });
-
-    arrivalsSocket.addEventListener('message', (event) => {
-      const arrivalsArr: TflData[] = [];
-
-      for (const lineStr of event.data.split('\n')) {
-        try {
-          const parsed: TflData = JSON.parse(lineStr);
-          console.log(parsed);
-          parsed.time = Math.floor(parsed.time / 60);
-          arrivalsArr.push(parsed);
-        } catch {
-          console.warn('Bad JSON line:', lineStr);
+  useEffect(
+    () =>
+      subscribe(
+        `/ws/arrivals/${encodeURIComponent(station)}/northern/${direction}`,
+        (data) => {
+          // One JSON object per line; empty when there are no trains.
+          const trains: TflData[] = data
+            .split('\n')
+            .filter(Boolean)
+            .map((row) => JSON.parse(row));
+          setArrivals(trains.sort((a, b) => a.time - b.time));
         }
-      }
-
-      arrivalsArr.sort((data1, data2) => {
-        return data1.time - data2.time;
-      });
-      setArrivals(arrivalsArr); // <-- update state here
-    });
-
-    return () => {
-      arrivalsSocket.close();
-      statusSocket.close();
-    }; // cleanup
-  }, []); // run once
+      ),
+    [station, direction]
+  );
 
   return (
     <>
       <div>
         <p>
-          Currently showing {lineInfo.station} {lineInfo.direction}
+          Currently showing {station} {direction}
         </p>
-        <span>{lineInfo.status}</span>
-        <p>{lineInfo.description}</p>
+        <span>{line.status}</span>
+        <p>{line.description}</p>
       </div>
       <div>
         {arrivals.map((arrival, i) => (
           <Entry
             key={i}
             destination={arrival.destination}
-            time={arrival.time}
+            time={Math.floor(arrival.time / 60)}
           />
         ))}
       </div>

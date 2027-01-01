@@ -10,5 +10,10 @@ export default defineConfig(() => ({
   build: {
     outDir: path.resolve(__dirname, 'src/frontend/dist'),
     emptyOutDir: true,
+    rollupOptions: {
+      input: ['index.html', 'tfl.html'].map((page) =>
+        path.resolve(__dirname, 'src/frontend/compile', page)
+      ),
+    },
   },
 }));
